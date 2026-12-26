@@ -643,15 +643,19 @@ function Dashboard({ session, logout }) {
 
   const nav = [['home', 'Dashboard'], ['live', 'Live match'], ['scorecard', 'Scorecard'], ['history', 'Match history'], ['predict', 'Predictions'],
     ['leaders', 'Leaderboard'], ['chat', 'Chat'], ['ask', 'Ask Match'], ['profile', 'Profile'], ...(session.user.role === 'admin' ? [['admin', 'Admin']] : [])];
+  const navIcons = {home:'⌂',live:'◉',scorecard:'▤',history:'◷',predict:'✦',leaders:'♛',chat:'◌',ask:'✧',profile:'◎',admin:'⚙'};
+  const pageNames = {home:'Overview',live:'Live match centre',scorecard:'Match scorecard',history:'Match history',predict:'Match predictions',leaders:'Fan leaderboard',chat:'Fan community',ask:'Ask the match',profile:'Your profile',admin:'Match controls'};
   return (
-    <div className="shell">
-      <aside className="side"><Logo />
-        <nav>{nav.map(([n, label]) => <a key={n} href={'#' + n} aria-current={n === page ? 'page' : undefined}>{label}</a>)}
-          <button className="link" onClick={logout}>Log out</button></nav>
+    <div className="shell dashboard-shell">
+      <aside className="side dashboard-sidebar">
+        <Logo />
+        <div className="sidebar-label">WORKSPACE</div>
+        <nav>{nav.map(([n, label]) => <a key={n} href={'#' + n} aria-current={n === page ? 'page' : undefined}><i>{navIcons[n]}</i><span>{label}</span>{n === 'live' && <b className="nav-live-dot" />}</a>)}</nav>
+        <div className="sidebar-bottom"><div className="sidebar-help"><span>✦</span><b>Every ball tells a story.</b><small>Your match, your moment.</small></div><button className="link" onClick={logout}>↗ &nbsp; Log out</button></div>
       </aside>
-      <main>
-        <p className="status" role="status">{session.user.name} · Simulated match, {online ? 'connected' : 'reconnecting'}</p>
-        {pages[page] ?? pages.home}
+      <main className="dashboard-main">
+        <header className="dashboard-topbar"><div className="breadcrumb">KRIKBUZZ <span>/</span> {pageNames[page] || 'Overview'}</div><div className="topbar-actions"><span className="connection-pill"><i className={online ? 'connected' : ''}/>{online ? 'Live connection' : 'Reconnecting'}</span><span className="avatar-small">{session.user.name?.slice(0,1)?.toUpperCase()}</span><div><b>{session.user.name}</b><small>Cricket fan</small></div></div></header>
+        {page === 'home' ? <><div className="dashboard-heading"><div><span className="eyebrow">SATURDAY, MATCH DAY</span><h1>Good to see you, {session.user.name?.split(' ')[0]} <span>✦</span></h1><p>Your cricket world, all in one place.</p></div><a className="dashboard-date" href="#live">◷ &nbsp; View live centre <span>↗</span></a></div><div className="dashboard-stats"><article><span className="stat-icon lavender">◉</span><div><small>MATCH STATUS</small><b>{s ? (online ? 'Live now' : 'In progress') : 'Ready to play'}</b><em>{s ? 'T20 simulation' : 'Waiting for first ball'}</em></div></article><article><span className="stat-icon pink">✦</span><div><small>CURRENT SCORE</small><b>{s ? `${s.runs}/${s.wickets}` : '— / —'}</b><em>{s ? `${s.overs} overs played` : 'Score appears here'}</em></div></article><article><span className="stat-icon blue">↗</span><div><small>RUN RATE</small><b>{s?.runRate ?? '—'}</b><em>Runs per over</em></div></article><article><span className="stat-icon gold">♛</span><div><small>NEXT PREDICTION</small><b>{next.over > 20 ? 'Innings break' : `Over ${next.over}`}</b><em>Make your call</em></div></article></div><div className="dashboard-grid"><div className="dashboard-primary"><div className="section-heading"><div><span className="eyebrow">THE ACTION</span><h2>Featured match</h2></div><a href="#live">Full match centre ↗</a></div>{score}<div className="quick-actions"><a href="#live"><i>◉</i><span><b>Live commentary</b><small>Follow every delivery</small></span><strong>↗</strong></a><a href="#scorecard"><i>▤</i><span><b>Full scorecard</b><small>Batting and bowling stats</small></span><strong>↗</strong></a><a href="#predict"><i>✦</i><span><b>Make a prediction</b><small>Pick the next over</small></span><strong>↗</strong></a></div></div><div className="dashboard-secondary"><section className="moment-card"><div className="moment-art"><span className="moment-orbit orbit-a"/><span className="moment-orbit orbit-b"/><span className="cricket-ball">●</span><span className="moment-caption">THE MOMENT<br/>IS YOURS</span></div><span className="eyebrow">PLAY ALONG</span><h3>Think you know<br/>what happens next?</h3><p>Make your prediction and climb the leaderboard.</p><a className="btn" href="#predict">Predict this over <span>→</span></a></section>{leaders}{notify}</div></div></> : <><div className="dashboard-heading compact"><div><span className="eyebrow">YOUR KRiKBUZZ SPACE</span><h1>{pageNames[page] || 'Overview'}</h1><p>Stay close to every moment of the match.</p></div></div><div className="dashboard-content">{pages[page] ?? pages.home}</div></>}
       </main>
     </div>
   );
