@@ -510,11 +510,12 @@ function Dashboard({ session, logout }) {
         </section>
       </>,
 
-    history: <section><h2>Match history</h2>{!history ? <p>Loading…</p> : !history.length ? <p>No completed matches yet.</p>
-      : <Table head={['Match', 'Result', 'First innings', 'Chase']} rows={history.map(m => [`#${m.cycle}`, m.result, m.firstInnings, m.chase])} />}</section>,
+    history: <section className="page-panel history-page"><div className="panel-heading"><div><span className="eyebrow">YOUR CRICKET JOURNEY</span><h2>Match history</h2><p>Revisit the games and moments you've followed.</p></div><span className="panel-icon">◷</span></div>{!history ? <p>Loading your matches…</p> : !history.length ? <div className="empty-state"><span>🏏</span><h3>Your story starts here</h3><p>Completed matches will appear here after the final ball.</p><a className="btn" href="#live">Explore live match →</a></div>
+      : <div className="table-wrap"><Table head={['Match', 'Result', 'First innings', 'Chase']} rows={history.map(m => [`#${m.cycle}`, m.result, m.firstInnings, m.chase])} /></div>}</section>,
     predict: (
-      <section>
-        <h2>Runs in innings {next.innings}, over {next.over}</h2>
+      <section className="page-panel prediction-page">
+        <div className="panel-heading"><div><span className="eyebrow">MAKE YOUR CALL</span><h2>Predict the next over</h2><p>Trust your cricket instincts. Every prediction counts.</p></div><span className="panel-icon">✦</span></div>
+        <div className="prediction-hero"><div><span className="eyebrow">UP NEXT</span><h3>Innings {next.innings} <b>·</b> Over {next.over}</h3><p>How many runs will the batting side score?</p></div><div className="prediction-ball">🏏</div></div>
         {next.over > 20
           ? <p>No more overs this innings.</p>
           : !session
@@ -559,8 +560,9 @@ function Dashboard({ session, logout }) {
     leaders,
 
     chat: (
-      <section>
-        <h2>Fan chat</h2>
+      <section className="page-panel chat-page">
+        <div className="panel-heading"><div><span className="eyebrow">THE FAN STAND</span><h2>Fan community</h2><p>Share the excitement with everyone watching.</p></div><span className="chat-online"><i/> {online ? 'Connected' : 'Reconnecting'}</span></div>
+        <div className="chat-room"><div className="chat-room-head"><span className="chat-room-avatar">✦</span><div><b>Krikbuzz fan zone</b><small>Match discussion · Be kind, keep it fun</small></div><span className="chat-room-live">● LIVE</span></div><div className="chat-messages">
         {chat.length
           ? (
             <ol>
@@ -575,13 +577,13 @@ function Dashboard({ session, logout }) {
               ))}
             </ol>
           )
-          : <p>Start the conversation.</p>}
-
+          : <div className="empty-state chat-empty"><span>💬</span><h3>Start the conversation</h3><p>Be the first fan to share a match moment.</p></div>}
+        </div>
         {session
           ? (
             <Form
               button="Send"
-              fields={<Input label="Message" name="text" maxLength="300" />}
+              fields={<Input label="Message" name="text" maxLength="300" placeholder="Share your match thoughts…" />}
               onSubmit={async v => {
                 const d = await api('/matches/demo/chat', v);
                 setChat(c => addUnique(c, d.message));
@@ -589,35 +591,31 @@ function Dashboard({ session, logout }) {
             />
           )
           : signedOut}
+        </div>
       </section>
     ),
 
     ask: (
-      <section>
-        <h2>Ask the Match</h2>
+      <section className="page-panel ask-page">
+        <div className="ask-hero"><div className="ask-spark">✧</div><span className="eyebrow">YOUR AI MATCH COMPANION</span><h2>Every question has<br/><em>a cricket answer.</em></h2><p>Ask about scores, players, partnerships and the moments shaping this match.</p><div className="ask-orbit">🏏</div></div>
+        <div className="ask-workspace"><div className="panel-heading"><div><span className="eyebrow">ASK KRiKBUZZ</span><h2>What's on your mind?</h2><p>Get insights from the match as it unfolds.</p></div><span className="panel-icon">✧</span></div>
+        <div className="suggested-questions"><span>TRY ASKING</span><div><button type="button" onClick={() => document.querySelector('[name="question"]')?.setAttribute('value','Who is the top scorer?')}>Top scorer</button><button type="button" onClick={() => document.querySelector('[name="question"]')?.setAttribute('value','What is the current run rate?')}>Current run rate</button><button type="button" onClick={() => document.querySelector('[name="question"]')?.setAttribute('value','How many wickets have fallen?')}>Wickets fallen</button></div></div>
         <Form
           button="Ask"
           fields={<Input label="Question" name="question" placeholder="Who is the top scorer?" />}
           onSubmit={async v => (await api('/matches/demo/ask', v)).answer}
         />
-        {Speech && <>
-          <button onClick={speak}>Ask by voice</button>
-          <p role="status">{heard}</p>
-        </>}
+        {Speech && <div className="voice-assist"><button className="voice-button" onClick={speak}>🎙 &nbsp; Ask by voice</button><p role="status">{heard || 'Prefer speaking? Ask your question aloud.'}</p></div>}
+        </div>
       </section>
     ),
 
     profile: (
-      <section>
-        <h2>Profile</h2>
-        {session
-          ? <>
-            <p>{session.user.name}, {session.user.email}</p>
-            <button onClick={logout}>Log out</button>
-          </>
-          : signedOut}
-        {notify}
-      </section>
+      <div className="profile-page">
+        <section className="profile-hero"><div className="profile-cover-orb orb-left"/><div className="profile-cover-orb orb-right"/><div className="profile-avatar">{session?.user.name?.slice(0,1)?.toUpperCase()}</div><div className="profile-identity"><span className="eyebrow">YOUR KRiKBUZZ ID</span><h2>{session?.user.name}</h2><p>{session?.user.email}</p><span className="member-chip">✦ &nbsp; Cricket fan</span></div><button className="profile-logout" onClick={logout}>↗ &nbsp; Log out</button></section>
+        <div className="profile-stat-grid"><article><span>♛</span><small>LEADERBOARD</small><b>Fan player</b><em>Keep predicting to climb</em></article><article><span>✦</span><small>YOUR COMMUNITY</small><b>Match day member</b><em>Every fan adds to the game</em></article><article><span>◉</span><small>LIVE EXPERIENCE</small><b>{online ? 'Connected' : 'Offline'}</b><em>Match feed status</em></article></div>
+        <section className="settings-panel"><div className="panel-heading"><div><span className="eyebrow">PREFERENCES</span><h2>Match day notifications</h2><p>Choose to hear about the moments that matter.</p></div><span className="panel-icon">♢</span></div><div className="notification-setting"><span className="notification-symbol">🔔</span><div><b>Wicket alerts</b><small>Get notified when a wicket falls during the match.</small></div>{notify}</div></section>
+      </div>
     ),
 
     admin: (
