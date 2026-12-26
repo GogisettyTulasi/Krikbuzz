@@ -97,3 +97,11 @@ body{background:#f5f2fa;color:var(--ink);font-family:Manrope,Inter,system-ui,san
 .innings-highlights ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;list-style:none;padding:0}.innings-highlights li{padding:13px 15px;border-radius:12px;background:#f5f0fc;color:#66517f;font-size:.78rem}
 .admin-page{background:radial-gradient(circle at 100% 0,#eadfff,transparent 35%),linear-gradient(145deg,#fff,#f8f4fd)!important}.admin-page form{max-width:540px}
 @media(max-width:760px){.live-feed-panel .timeline li{padding:13px 6px}.leaderboard-page table{min-width:500px}.innings-highlights ul{grid-template-columns:1fr}.scorecard-table{overflow-x:auto}}
+
+
+/* Make the live score the visual focus without overwhelming the scoreboard */
+.dashboard-main .hero > p:has(> strong){display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:18px 0 20px}
+.dashboard-main .hero > p > strong{font-size:clamp(3.8rem,6.2vw,5.25rem)!important;line-height:.98;letter-spacing:-.065em;font-weight:850;color:#fff;text-shadow:0 4px 18px #1b0b3438}
+.dashboard-main .hero > p > span{font-size:1rem;font-weight:650;color:#f0e6ff}
+@media(max-width:760px){.dashboard-main .hero > p:has(> strong){gap:9px;margin:15px 0 17px}.dashboard-main .hero > p > strong{font-size:clamp(3.35rem,12vw,4.35rem)!important}.dashboard-main .hero > p > span{font-size:.88rem}}
+@media(max-width:390px){.dashboard-main .hero > p > strong{font-size:3.1rem!important}}
