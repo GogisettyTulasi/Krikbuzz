@@ -1,0 +1,11 @@
+CREATE TABLE "MatchBall" ("seq" INTEGER NOT NULL, "message" JSONB NOT NULL, "state" JSONB NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "MatchBall_pkey" PRIMARY KEY ("seq"));
+CREATE TABLE "User" ("id" TEXT NOT NULL, "email" TEXT NOT NULL, "name" TEXT NOT NULL, "password" TEXT NOT NULL, "role" TEXT NOT NULL DEFAULT 'fan', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "User_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "Prediction" ("id" SERIAL NOT NULL, "userId" TEXT NOT NULL, "bucket" TEXT NOT NULL, "cycle" INTEGER NOT NULL, "innings" INTEGER NOT NULL, "over" INTEGER NOT NULL, "points" INTEGER, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "Prediction_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "ChatMessage" ("id" SERIAL NOT NULL, "matchId" TEXT NOT NULL DEFAULT 'demo', "userId" TEXT NOT NULL, "name" TEXT NOT NULL, "text" TEXT NOT NULL, "source" TEXT NOT NULL DEFAULT 'ai', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "ChatMessage_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "AICommentary" ("seq" INTEGER NOT NULL, "text" TEXT NOT NULL, "source" TEXT NOT NULL DEFAULT 'ai', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "AICommentary_pkey" PRIMARY KEY ("seq"));
+CREATE TABLE "InningsSummary" ("id" SERIAL NOT NULL, "cycle" INTEGER NOT NULL, "innings" INTEGER NOT NULL, "highlights" JSONB NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "InningsSummary_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+CREATE UNIQUE INDEX "Prediction_userId_cycle_innings_over_key" ON "Prediction"("userId", "cycle", "innings", "over");
+CREATE INDEX "Prediction_cycle_innings_over_idx" ON "Prediction"("cycle", "innings", "over");
+CREATE UNIQUE INDEX "InningsSummary_cycle_innings_key" ON "InningsSummary"("cycle", "innings");
+ALTER TABLE "Prediction" ADD CONSTRAINT "Prediction_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
