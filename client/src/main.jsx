@@ -392,8 +392,8 @@ function Dashboard({ session, logout }) {
     );
 
   const feed = (
-    <section>
-      <h2>Commentary <small>newest first</small></h2>
+    <section className="page-panel live-feed-panel">
+      <div className="panel-heading"><div><span className="eyebrow">BALL BY BALL</span><h2>Live commentary</h2><p>Every delivery, every turning point — as it happens.</p></div><span className="chat-online"><i/> {online ? 'Live feed' : 'Reconnecting'}</span></div>
       {!balls.length && <p>No deliveries received yet.</p>}
 
       <ol className="timeline">
@@ -419,8 +419,8 @@ function Dashboard({ session, logout }) {
   );
 
   const leaders = (
-    <section>
-      <h2>Leaderboard</h2>
+    <section className="page-panel leaderboard-page">
+      <div className="panel-heading"><div><span className="eyebrow">THE FAN STANDINGS</span><h2>Leaderboard</h2><p>Big cricket knowledge deserves a place on the board.</p></div><span className="panel-icon">♛</span></div>
       {board.length
         ? (
           <Table
@@ -462,14 +462,14 @@ function Dashboard({ session, logout }) {
       : <>
         {score}
         {sums.map(x => (
-          <section key={x.innings}>
-            <h2>Innings {x.innings} highlights</h2>
+          <section className="page-panel innings-highlights" key={x.innings}>
+            <div className="panel-heading"><div><span className="eyebrow">MATCH MOMENTS</span><h2>Innings {x.innings} highlights</h2></div><span className="panel-icon">✦</span></div>
             <ul>{x.highlights.map(h => <li key={h}>{h}</li>)}</ul>
           </section>
         ))}
 
-        <section>
-          <h2>{s.battingTeam} batting</h2>
+        <section className="page-panel scorecard-table">
+          <div className="panel-heading"><div><span className="eyebrow">THE BATTERS</span><h2>{s.battingTeam} batting</h2><p>Runs, deliveries and scoring rate.</p></div><span className="panel-icon">🏏</span></div>
           <Table
             head={['Player', 'R', 'B', '4s', '6s', 'SR']}
             rows={Object.entries(s.batting)
@@ -492,8 +492,8 @@ function Dashboard({ session, logout }) {
           </>}
         </section>
 
-        <section>
-          <h2>{s.bowlingTeam} bowling</h2>
+        <section className="page-panel scorecard-table">
+          <div className="panel-heading"><div><span className="eyebrow">THE BOWLERS</span><h2>{s.bowlingTeam} bowling</h2><p>Overs, wickets and economy.</p></div><span className="panel-icon">✧</span></div>
           <Table
             head={['Bowler', 'O', 'M', 'R', 'W', 'Econ']}
             rows={Object.entries(s.bowling)
@@ -619,8 +619,8 @@ function Dashboard({ session, logout }) {
     ),
 
     admin: (
-      <section>
-        <h2>Admin</h2>
+      <section className="page-panel admin-page">
+        <div className="panel-heading"><div><span className="eyebrow">MATCH OPERATIONS</span><h2>Admin controls</h2><p>Manage the live simulation safely.</p></div><span className="panel-icon">⚙</span></div>
         {session?.user.role === 'admin'
           ? <>
             <p>
