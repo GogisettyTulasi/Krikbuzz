@@ -1,122 +1,108 @@
 # Krikbuzz Live 🏏
 
-**A real-time simulated T20 cricket platform with live scores, ball-by-ball updates, AI-powered commentary and interactive match features.**
+A real-time simulated T20 cricket platform with live scores, ball-by-ball updates, match commentary and interactive features.
 
-Krikbuzz Live brings the excitement of a live cricket match into an interactive web application. It combines real-time match simulation, WebSocket communication, AI-powered features and a modern user interface.
+Krikbuzz Live runs a simulated cricket match and streams each delivery to connected browsers. The application brings match data, predictions and fan interaction together in one place.
 
-## ✨ Features
+## Features
 
-- **User Authentication:** Account registration, login and protected dashboard access.
-- **Live Match Simulation:** Simulated T20 cricket matches with continuously updated scores.
-- **Real-Time Updates:** WebSocket-powered ball-by-ball match feed.
-- **Live Scorecards:** Match scores, batting and bowling statistics.
-- **AI Commentary:** AI-generated match commentary with automatic fallback commentary.
-- **Ask Match:** Ask questions about the ongoing match.
-- **Predictions:** Interactive match prediction functionality.
-- **Leaderboard:** Track match-related performance.
-- **Live Chat:** Interact through match-based chat.
-- **Match History:** Access previous match information and summaries.
-- **Progressive Web App:** Offline support and installable application experience.
-- **Docker Deployment:** Containerized application with PostgreSQL and Redis.
+- **Accounts and access control:** Sign-up, login and protected user actions.
+- **Live match simulation:** A continuously advancing simulated T20 match.
+- **Live ball feed:** Sequenced ball-by-ball updates over WebSockets, with replay after reconnecting.
+- **Scorecards:** Match scores and batting and bowling statistics.
+- **Commentary:** AI-assisted commentary with a built-in fallback.
+- **Ask Match:** Ask questions answered from the current match state.
+- **Predictions and leaderboard:** Predict over outcomes and view points.
+- **Match chat:** Send and receive match-related messages.
+- **Match history and innings summaries:** Review completed match information.
+- **Progressive Web App:** Installable client with offline support.
+- **Web Push:** Optional wicket notifications when VAPID credentials are configured.
 
-## 🛠️ Technology Stack
+## Technology
 
-| Layer | Technologies |
+| Area | Technologies |
 |---|---|
 | Frontend | React, Vite, JavaScript |
 | Backend | Node.js, Express.js |
 | Database | PostgreSQL, Prisma ORM |
 | Real-time communication | WebSockets |
-| Caching and coordination | Redis |
+| Multi-instance coordination | Redis |
 | Authentication | JWT |
-| AI integration | Gemini API |
-| Deployment | Docker, Docker Compose |
-| Testing | Node.js test runner, integration and cluster tests |
+| AI integration | OpenAI-compatible chat-completions API |
+| Deployment | Docker, Docker Compose, Railway |
+| Automated checks | Node.js test runner, integration tests, Redis cluster tests, PostgreSQL tests |
 
-## 🏗️ Architecture
+## Architecture
 
-```mermaid
-flowchart TD
-    A[React Frontend] <-->|REST API| B[Express Backend]
-    A <-->|WebSocket| B
-    B --> C[PostgreSQL]
-    B --> D[Redis]
-    B --> E[Gemini API]
-    B --> F[Web Push Notifications]
-```
+The browser loads the React application from Nginx. Nginx forwards REST API and WebSocket traffic to the Express backend. PostgreSQL stores match events, state and user data. Redis coordinates simulation pacing, locks, rate limits and event delivery when multiple backend instances are used.
 
-The frontend communicates with the backend through REST APIs and WebSockets. PostgreSQL stores persistent application data, while Redis supports real-time coordination and multi-instance functionality.
+The AI provider is optional and is configured with `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Commentary uses a deterministic fallback when the provider is unavailable. Web Push requires VAPID settings.
 
-## 🚀 Getting Started
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system diagrams, data model and design trade-offs.
+
+## Getting started
 
 ### Prerequisites
 
-- Node.js and npm
-- Docker Desktop
-- Docker Compose
 - Git
+- Node.js and npm (for local development)
+- Docker Desktop and Docker Compose (for the containerized setup)
 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd krikbuzz
+git clone https://github.com/GogisettyTulasi/Krikbuzz.git
+cd Krikbuzz
 ```
 
 ### 2. Configure environment variables
+
+Create a local environment file from the example:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required values in `.env`:
+Replace the example secrets and passwords with values for your environment. Keep `.env` private; only the placeholder `.env.example` belongs in Git.
 
-- `JWT_SECRET`
-- `ADMIN_EMAIL`
-- `ADMIN_PASSWORD`
-- `POSTGRES_PASSWORD`
-- `DATABASE_URL`
-- `REDIS_URL`
-- AI provider credentials, if using AI features
-- VAPID keys, if using web push notifications
-
-Never commit `.env` files or expose credentials in the repository.
-
-### 3. Run with Docker Compose
-
-For the application stack:
+### 3. Start the application with Docker Compose
 
 ```bash
 docker compose --profile app up -d --build
 ```
 
-The production Compose configuration serves the application on port 80 by default. Check your configured `WEB_PORT` if you use a different port.
+The web service is exposed on port 80 by default. Set `WEB_PORT` in `.env` to use another host port.
 
-## 💻 Local Development
-
-Start the infrastructure:
+To stop the containers:
 
 ```bash
-docker compose up -d
+docker compose --profile app down
 ```
 
-Install and start the backend:
+Add `-v` only if you intentionally want to remove the PostgreSQL data volume.
+
+## Local development
+
+Start PostgreSQL and Redis:
+
+```bash
+docker compose up -d db redis
+```
+
+Install backend dependencies:
 
 ```bash
 cd server
 npm install
 ```
 
-Load environment variables and start the server:
+The backend start script reads `server/.env`. For local development, place the required backend variables in that file, or export the variables in your shell before running:
 
 ```bash
-set -a
-. ../.env
-set +a
 npm start
 ```
 
-Start the frontend in a separate terminal:
+In a separate terminal, install and start the frontend:
 
 ```bash
 cd client
@@ -124,9 +110,11 @@ npm install
 npm run dev
 ```
 
-## 🧪 Testing
+The Vite development server uses the client configuration for local API access. The containerized setup uses Nginx to proxy API and WebSocket traffic.
 
-Run commands from the `server/` directory.
+## Tests
+
+Run backend test commands from the `server/` directory.
 
 ### Unit tests
 
@@ -136,19 +124,13 @@ npm test
 
 Runs the engine-level unit tests.
 
-### Integration tests
+### API integration tests
 
 ```bash
 npm run test:integration
 ```
 
-Tests the real server using an in-memory stand-in for Prisma. It does not require a database.
-
-If Prisma engines cannot download during installation:
-
-```bash
-npm install --ignore-scripts
-```
+Exercises the API using an in-memory Prisma stand-in and does not require a running database.
 
 ### PostgreSQL tests
 
@@ -156,105 +138,51 @@ npm install --ignore-scripts
 npm run test:postgres
 ```
 
-Runs integration tests against a real PostgreSQL database.
+Runs integration tests against PostgreSQL. Set `TEST_DATABASE_URL` to an empty, disposable test database before running it.
 
-Requires Prisma installation scripts to have completed and `TEST_DATABASE_URL` to point to an empty, disposable test database.
-
-### Cluster tests
+### Redis cluster tests
 
 ```bash
 npm run test:cluster
 ```
 
-Tests Redis-backed coordination using two server processes.
+Exercises Redis-backed coordination with two server processes. It requires `redis-server` on PATH and free ports 4601, 4602, 6398 and 6399. The cluster tests use a Redis-backed stand-in rather than PostgreSQL.
 
-Requirements:
-- `redis-server` available on PATH.
-- Free ports 4601, 4602, 6398 and 6399.
+## API
 
-The cluster tests use a Redis-backed stand-in instead of PostgreSQL.
+All HTTP endpoints are prefixed with `/api`. The current simulated match ID is `demo`.
 
-## ⚙️ Redis and Multiple Server Instances
-
-To run two backend instances:
-
-```bash
-docker compose up -d
-```
-
-Start the first server on port 4000:
-
-```bash
-cd server
-npm install
-set -a
-. ../.env
-set +a
-npm start
-```
-
-In another terminal, start the second server using the same environment:
-
-```bash
-cd server
-PORT=4001 node src/index.js
-```
-
-Start the frontend separately:
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Both server instances use the same Redis infrastructure.
-
-## 🗄️ Database Migrations
-
-Docker applies migrations from `server/prisma/migrations` during startup.
-
-**Important:** An existing database previously created using `npm start` with `prisma db push` may require migration baselining before Docker startup. Otherwise, Prisma may report error `P3005`.
-
-Back up the database first.
-
-For the initial migration, the documented baseline procedure is:
-
-```bash
-docker compose --profile app build server
-docker compose --profile app run --rm server npx prisma migrate resolve --applied 0_init
-```
-
-This records the migration as applied without modifying the existing tables.
-
-Do not use this command blindly on a database that has not been checked. Confirm the existing schema matches the migration first.
-
-## 🔌 API Endpoints
-
-All endpoints are under `/api`.
-
-The current simulated match ID is `demo`.
-
-| Method | Endpoint | Authentication |
+| Method | Endpoint | Access |
 |---|---|---|
 | GET | `/health` | Public |
 | POST | `/auth/signup` | Public |
 | POST | `/auth/login` | Public |
+| GET | `/me` | Signed-in user |
 | GET | `/matches` | Public |
-| GET | `/matches/demo/balls?since=0` | Public |
-| GET | `/matches/demo/commentary` | Public |
-| GET | `/matches/demo/summaries` | Public |
-| GET | `/matches/demo/leaderboard` | Public |
-| GET | `/matches/demo/chat` | Public |
-| POST | `/matches/demo/chat` | User |
-| GET | `/matches/demo/predictions` | User |
-| POST | `/matches/demo/predictions` | User |
-| POST | `/matches/demo/ask` | Public |
-| POST | `/matches/demo/simulate` | Admin |
+| GET | `/matches/history` | Public |
+| GET | `/matches/:id/balls?since=0` | Public |
+| GET | `/matches/:id/commentary` | Public |
+| GET | `/matches/:id/summaries` | Public |
+| GET | `/matches/:id/leaderboard` | Public |
+| GET | `/matches/:id/chat` | Public |
+| POST | `/matches/:id/chat` | Signed-in user |
+| GET | `/matches/:id/predictions` | Signed-in user |
+| POST | `/matches/:id/predictions` | Signed-in user |
+| POST | `/matches/:id/ask` | Public |
+| POST | `/matches/:id/simulate` | Admin |
+| GET | `/push/public-key` | Public |
+| POST | `/push/subscribe` | Signed-in user |
+| DELETE | `/push/subscribe` | Signed-in user |
+
+The WebSocket endpoint is `/ws`. Connect with the match ID and last received sequence, for example:
+
+```text
+/ws?matchId=demo&since=0
+```
 
 ### Example request bodies
 
-**Sign Up**
+**Sign up**
 
 ```json
 {
@@ -287,7 +215,7 @@ The current simulated match ID is `demo`.
 {
   "innings": 1,
   "over": 5,
-  "bucket": "6-9"
+  "bucket": "6-10"
 }
 ```
 
@@ -299,73 +227,42 @@ The current simulated match ID is `demo`.
 }
 ```
 
-## 🔐 Judge Accounts
+## Demo accounts
 
-Generate demo users using:
+To generate demo users, run this command from the `server/` directory:
 
 ```bash
-cd server
 npm run demo-users
 ```
 
-This uses `server/.env` and prints newly generated random passwords.
+The script reads `server/.env` and prints the generated account credentials. Keep those credentials private and share them only through the appropriate submission channel if requested.
 
-Refer to `WALKTHROUGH.md` for additional instructions.
+## Continuous integration
 
-## 🌐 Production and HTTPS
+The GitHub Actions workflow is `.github/workflows/ci.yml`. It runs backend unit and integration tests, Redis cluster tests, PostgreSQL tests, a Prisma migration check, a frontend build and a Docker/Nginx smoke test.
 
-The Docker Compose configuration serves plain HTTP by default.
-
-For production deployment:
-
-- Terminate TLS using a hosting platform, load balancer or reverse proxy such as Caddy.
-- Forward WebSocket upgrade requests correctly.
-- Configure `TRUST_PROXY=2` when running behind the TLS proxy and Nginx.
-- Set `WEB_PORT=127.0.0.1:8080` if the reverse proxy runs on the same host.
-- Use a URL-safe `POSTGRES_PASSWORD`.
-- Use HTTPS for PWA installation and web push outside localhost.
-
-Signing in over plain HTTP on a public network exposes credentials to interception. Always use HTTPS in production.
-
-## 🔄 Continuous Integration
-
-The GitHub Actions workflow is located at:
+## Project structure
 
 ```text
-.github/workflows/ci.yml
-```
-
-It expects this directory to be the repository root and runs the project's test suite, including real PostgreSQL tests.
-
-## 📁 Project Structure
-
-```text
-krikbuzz/
-├── client/                 # React frontend
-├── server/                 # Express backend
+Krikbuzz/
+├── client/                 # React frontend and Nginx configuration
+├── server/                 # Express API and match engine
 │   ├── prisma/             # Prisma schema and migrations
-│   ├── src/                # Backend application
-│   └── test/               # Backend tests
+│   ├── src/                # Backend modules
+│   └── test/               # Unit and integration tests
 ├── .github/
-│   └── workflows/          # CI configuration
+│   └── workflows/          # CI workflow
+├── .env.example            # Safe environment template
+├── .gitignore
+├── ARCHITECTURE.md
 ├── docker-compose.yml
-├── .env.example
-├── PROJECT_PROGRESS.md
-├── WALKTHROUGH.md
 └── README.md
 ```
 
-## 🤖 AI Acknowledgement
+## AI assistance
 
-AI assistance was used during development. Code was written with **Claude**.
-
-## 📌 Project Status
-
-Refer to [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) for implementation progress and [`WALKTHROUGH.md`](WALKTHROUGH.md) for usage instructions.
+AI tools were used as development aids during implementation. The application also includes optional AI-assisted match commentary and match-question responses; the match state and scoring are handled by the application logic.
 
 ---
 
-**Krikbuzz Live — Every Ball. Every Moment. Live.**
-
-
-
+*Krikbuzz Live — Every Ball. Every Moment. Live.*
