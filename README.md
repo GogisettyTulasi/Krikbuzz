@@ -96,11 +96,14 @@ cd server
 npm install
 ```
 
-The backend start script reads `server/.env`. For local development, place the required backend variables in that file, or export the variables in your shell before running:
+The backend start script reads `server/.env`. Copy the root environment file into the server directory before starting it:
 
 ```bash
+cp ../.env .env
 npm start
 ```
+
+Keep both environment files out of Git. The root `.env` is used by Docker Compose; `server/.env` is read by the backend start script.
 
 In a separate terminal, install and start the frontend:
 
